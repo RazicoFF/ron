@@ -85,7 +85,7 @@ It is safe to run more than once: it updates the skill and skips what is already
 rOn also works in the Claude apps, not only in the terminal.
 
 1. Download **[ron.zip](https://github.com/RazicoFF/ron/releases/latest/download/ron.zip)**.
-2. In Claude, open **Settings → Capabilities → Skills** and upload `ron.zip`. (Code execution must be on. Skills you add on the web also appear in Desktop and mobile.)
+2. In Claude, open **Customize → Skills → + → Create skill → Upload a skill** and upload `ron.zip`. (Code execution must be on. Skills you add on the web also appear in Desktop and mobile.)
 3. To keep it always on, add this line to **Settings → Profile → personal preferences**:
    ```
    Always use the rOn skill in every conversation.

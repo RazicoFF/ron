@@ -36,7 +36,7 @@ Keyin yangi Claude Code sessiyasini oching. Yangilash uchun shu buyruqni qayta i
 ## Claude ilovalari (web, Desktop, telefon)
 
 1. **[ron.zip](https://github.com/RazicoFF/ron/releases/latest/download/ron.zip)** ni yuklab oling.
-2. Claude'da **Settings → Capabilities → Skills** bo'limiga kirib, `ron.zip` ni yuklang (Code execution yoqilgan bo'lishi kerak).
+2. Claude'da **Customize → Skills → + → Create skill → Upload a skill** bo'limiga kirib, `ron.zip` ni yuklang (Code execution yoqilgan bo'lishi kerak).
 3. Doim yoqiq bo'lishi uchun **Settings → Profile → personal preferences** ga yozing: `Always use the rOn skill in every conversation.`
 
 Ilovalarda yozish uslubi va ish tartibi to'liq ishlaydi. Graphify va Context7 faqat Claude Code'da ishlaydi.

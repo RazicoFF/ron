@@ -18,7 +18,7 @@ Goal: the expensive main model thinks and decides; cheaper models do the reading
 ## Main model choice (suggest once, one line)
 - Big build with real design work: `/model opusplan` (Opus in plan mode, Sonnet for execution).
 - Simple or routine task on Opus: `/model sonnet`.
-- Very small tasks (renames, quick questions): `/model haiku` is enough.
+- Don't suggest switching models for one small task: a mid-session switch drops the prompt cache.
 
 ## Thinking effort (suggest once, one line)
 Thinking tokens are billed as output. Simple task at high effort: suggest `/effort low` (`/effort auto` resets). Hard debugging or design: `/effort high`.

@@ -46,7 +46,13 @@ $old = Join-Path $claudeDir 'skills\razicoff'
 if (Test-Path (Join-Path $old 'SKILL.md')) { Write-Step 'Removing old razicoff skill'; Remove-Item -Recurse -Force $old }
 
 Write-Step "Installing skill to $target"
-if (Test-Path $target) { Remove-Item -Recurse -Force $target }
+if (Test-Path $target) {
+    # Keep the previous copy outside skills/ (a copy inside would load as a second skill)
+    $backup = Join-Path $claudeDir 'ron-backup'
+    if (Test-Path $backup) { Remove-Item -Recurse -Force $backup }
+    Move-Item $target $backup
+    Write-Step "Previous version saved to $backup"
+}
 New-Item -ItemType Directory -Force $target | Out-Null
 Copy-Item (Join-Path $source 'SKILL.md') $target -Force
 Copy-Item (Join-Path $source 'references') $target -Recurse -Force

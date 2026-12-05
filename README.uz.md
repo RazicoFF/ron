@@ -31,7 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.cmd -o "%
 curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.sh | bash
 ```
 
-Keyin yangi Claude Code sessiyasini oching. Yangilash uchun shu buyruqni qayta ishga tushiring.
+Keyin yangi Claude Code sessiyasini oching. Yangilash uchun shu buyruqni qayta ishga tushiring. Oldingi nusxa `~/.claude/ron-backup` papkasida saqlanadi.
 
 ## Claude ilovalari (web, Desktop, telefon)
 

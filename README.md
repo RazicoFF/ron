@@ -77,7 +77,7 @@ Then **open a new Claude Code session**. That's it. Run the same command again t
 | Installs Graphify (project map) | `uv tool install --python 3.13 graphifyy` |
 | Connects Context7 (live library docs) | `claude mcp add --scope user context7` |
 
-It is safe to run more than once: it updates the skill and skips what is already set up.
+It is safe to run more than once: it updates the skill and skips what is already set up. The previous skill copy is kept in `~/.claude/ron-backup`.
 </details>
 
 ---

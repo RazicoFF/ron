@@ -19,5 +19,5 @@
    1. Merge locally into the base branch
    2. Push and open a PR
    3. Keep the branch as is
-   4. Discard (only if the user types "discard")
+   4. Discard (only after an explicit discard confirmation, in any language)
 4. Never force-delete a worktree or branch with uncommitted or unmerged work.

@@ -26,7 +26,11 @@ if not exist "%SRC%\SKILL.md" (echo SKILL.md not found in the download. & exit /
 rem --- 2. Install skill and subagents ---
 if exist "%CLAUDE_DIR%\skills\razicoff\SKILL.md" rmdir /s /q "%CLAUDE_DIR%\skills\razicoff"
 echo ==^> Installing skill to %TARGET%
-if exist "%TARGET%" rmdir /s /q "%TARGET%"
+if exist "%TARGET%" (
+  if exist "%CLAUDE_DIR%\ron-backup" rmdir /s /q "%CLAUDE_DIR%\ron-backup"
+  move "%TARGET%" "%CLAUDE_DIR%\ron-backup" >nul
+  echo ==^> Previous version saved to %CLAUDE_DIR%\ron-backup
+)
 mkdir "%TARGET%\references"
 copy /y "%SRC%\SKILL.md" "%TARGET%\" >nul
 copy /y "%SRC%\references\*.md" "%TARGET%\references\" >nul

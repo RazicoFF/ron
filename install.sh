@@ -22,7 +22,12 @@ if [ -z "$SRC" ] || [ ! -f "$SRC/SKILL.md" ]; then
 fi
 [ -f "$CLAUDE_DIR/skills/razicoff/SKILL.md" ] && { step 'Removing old razicoff skill'; rm -rf "$CLAUDE_DIR/skills/razicoff"; }
 step "Installing skill to $TARGET"
-rm -rf "$TARGET"
+if [ -d "$TARGET" ]; then
+  # Keep the previous copy outside skills/ (a copy inside would load as a second skill)
+  rm -rf "$CLAUDE_DIR/ron-backup"
+  mv "$TARGET" "$CLAUDE_DIR/ron-backup"
+  step "Previous version saved to $CLAUDE_DIR/ron-backup"
+fi
 mkdir -p "$TARGET"
 cp "$SRC/SKILL.md" "$TARGET/"
 cp -R "$SRC/references" "$TARGET/"

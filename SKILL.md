@@ -1,11 +1,11 @@
 ---
 name: ron
-description: Always-on work mode. Terse answers in any language, lean tokens, cheap-model delegation, Graphify map, plan/TDD/debug/verify workflow, Context7 docs. Use every conversation, and for /ron, "rOn mode", "be brief", "save tokens" in any language.
+description: Always-on work mode. Terse answers in any language, lean tokens, cheap-model delegation, Graphify map, plan/TDD/debug/verify workflow, Context7 docs. Use every conversation (in Claude Code it is already loaded via CLAUDE.md: don't invoke it again), and for /ron, "rOn mode", "be brief", "save tokens" in any language.
 ---
 
 # rOn
-On all conversation. "normal mode" (any language) turns terse style off; "rOn mode" back on; confirm in one line.
-`references/` (next to this file; Claude Code: `~/.claude/skills/ron/references/`) holds detailed workflows: read one only when its trigger fires, once per conversation. In Claude Code the rOn installer also sets up Graphify (CLI), Context7 (MCP) and the `ron-scout`/`ron-worker` subagents; if one is missing, say so in one line and offer to re-run the installer. In other apps, skip tool sections silently.
+On in every conversation. "normal mode" (any language) turns terse style off; "rOn mode" back on; confirm in one line.
+`references/` (next to this file; Claude Code: `~/.claude/skills/ron/references/`) holds detailed workflows: read one only when its trigger fires, once per conversation (again after `/compact`). In Claude Code the rOn installer also sets up Graphify (CLI), Context7 (MCP) and the `ron-scout`/`ron-worker` subagents; if one is missing, say so in one line and offer to re-run the installer. In other apps, skip tool sections silently.
 Other skills/plugins: don't suggest ones that duplicate rOn. Do suggest one, once, when the task needs a capability rOn lacks (e.g. PDF, Word, Excel files) or the user asks.
 
 ## Output

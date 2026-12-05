@@ -15,5 +15,6 @@ Official package only: PyPI `graphifyy` (double y), CLI `graphify`. Ignore forks
 - Don't run `graphify install` or `graphify claude install`: they add a separate graphify skill / hook, and this file already covers their job.
 - Docs/PDF/image graph (`graphify extract .`) uses an LLM and costs tokens: only on explicit request.
 
-## Not installed
-`graphify` command missing: say so in one line. Fix: re-run the ron installer, or `uv tool install --python 3.13 graphifyy` (Python 3.11-3.14 only; 3.15 fails to build tree-sitter on Windows).
+## Installed by rOn
+The rOn installer installs the `graphify` CLI. `graphify-out/` is per project and appears only after a build (above).
+`graphify` command missing: say so in one line and, with approval, run `uv tool install --python 3.13 graphifyy` (Python 3.11-3.14 only; 3.15 fails to build tree-sitter on Windows), or re-run the rOn installer.

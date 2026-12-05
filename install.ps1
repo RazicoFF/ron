@@ -8,7 +8,10 @@
 #   1. Copies the skill to ~/.claude/skills/ron
 #   2. Makes every Claude Code session start with it (import line in ~/.claude/CLAUDE.md)
 #   3. Installs Graphify (uv + graphifyy; uv brings its own Python)
-#   4. Connects the Context7 docs MCP server (user scope)
+#   4. Connects the Context7 docs MCP server (user scope, remote HTTP, OAuth sign-in)
+#      With $env:CONTEXT7_API_KEY set, uses that key instead of OAuth.
+#   5. Installs CodeBurn (token cost report) if npm is present
+#   6. Checks every part and prints a summary
 # Safe to run again: it updates the skill and skips what is already set up.
 
 $ErrorActionPreference = 'Stop'
@@ -22,6 +25,11 @@ function Update-SessionPath {
                 (Join-Path $env:USERPROFILE '.local\bin')
 }
 function Test-Cmd($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
+# Run a native command, return its output as text; stderr never stops the script (PowerShell 5.1)
+function Invoke-Native {
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { $exe, $rest = $args; (& $exe @rest 2>&1 | Out-String) } finally { $ErrorActionPreference = $old }
+}
 
 $claudeDir = Join-Path $env:USERPROFILE '.claude'
 $target    = Join-Path $claudeDir 'skills\ron'
@@ -114,19 +122,58 @@ if (Test-Cmd 'graphify') {
 }
 
 # --- 4. Context7 MCP ---
+# Remote HTTP server: no Node.js, always up to date. OAuth keeps the key out of config files.
 Write-Step 'Context7 docs (MCP)'
+$needSignIn = $false
 if (-not (Test-Cmd 'claude')) {
     Write-Warn 'Claude Code CLI not found. Install Claude Code, then re-run this script.'
-} elseif (-not (Test-Cmd 'npx')) {
-    Write-Warn 'Node.js not found (needed for Context7). Install Node.js LTS, then re-run this script.'
 } else {
-    $list = (& claude mcp list 2>$null | Out-String)
-    if ($list -match 'context7') {
-        Write-Host '  already connected'
+    $info = Invoke-Native claude mcp get context7
+    if ($info -match 'Type:\s*http') {
+        Write-Host '  already connected (remote)'
+        $needSignIn = ($info -match '/mcp/oauth')
     } else {
-        & claude mcp add --scope user context7 '--' cmd /c npx -y '@upstash/context7-mcp'
+        # Replace an old local (npx/stdio) setup from earlier rOn versions
+        if ($info -match 'Command:') { Invoke-Native claude mcp remove context7 -s user | Out-Null }
+        if ($env:CONTEXT7_API_KEY) {
+            Invoke-Native claude mcp add --scope user --transport http --header "Authorization: Bearer $($env:CONTEXT7_API_KEY)" context7 https://mcp.context7.com/mcp | Out-Null
+            Write-Host '  connected with CONTEXT7_API_KEY'
+        } else {
+            Invoke-Native claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp/oauth | Out-Null
+            Write-Host '  connected (OAuth)'
+            $needSignIn = $true
+        }
     }
+}
+
+# --- 5. CodeBurn (token cost report) ---
+Write-Step 'CodeBurn'
+if (Test-Cmd 'codeburn') {
+    Write-Host '  already installed'
+} elseif (Test-Cmd 'npm') {
+    Invoke-Native npm install -g codeburn --silent | Out-Null
+    if ($LASTEXITCODE -eq 0) { Write-Host '  installed' } else { Write-Warn 'install failed; `npx codeburn today` still works' }
+} else {
+    Write-Warn 'npm not found; skipped (optional). Install Node.js LTS to use it.'
+}
+
+# --- 6. Check ---
+Write-Step 'Check'
+Update-SessionPath
+$checks = [ordered]@{
+    'skill'       = (Test-Path (Join-Path $target 'SKILL.md')) -and (Test-Path (Join-Path $target 'references\plan.md'))
+    'subagents'   = (Test-Path (Join-Path $agentsDir 'ron-scout.md')) -and (Test-Path (Join-Path $agentsDir 'ron-worker.md'))
+    'auto-load'   = [IO.File]::ReadAllText($claudeMd).Contains($importLine)
+    'graphify'    = Test-Cmd 'graphify'
+    'context7'    = (Test-Cmd 'claude') -and ((Invoke-Native claude mcp get context7) -match 'Type:\s*http')
+    'codeburn'    = Test-Cmd 'codeburn'
+}
+foreach ($k in $checks.Keys) {
+    if ($checks[$k]) { Write-Host "  [ok] $k" -ForegroundColor Green } else { Write-Host "  [--] $k" -ForegroundColor Yellow }
 }
 
 Write-Host ''
 Write-Host 'rOn is ready. Open a NEW Claude Code session.' -ForegroundColor Green
+if ($needSignIn) {
+    Write-Host 'Then sign in to Context7 once (free): type /mcp, pick context7, choose Authenticate.' -ForegroundColor Green
+}

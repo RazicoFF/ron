@@ -35,8 +35,8 @@ SOFTWARE.
 The installers download these from their official sources. Each keeps its own license.
 
 - Graphify (`graphifyy` on PyPI, https://github.com/safishamsi/graphify): Apache-2.0 (package metadata; the repo also ships an MIT license file).
-- Context7 MCP server (`@upstash/context7-mcp` on npm, https://github.com/upstash/context7).
+- Context7 MCP server (https://github.com/upstash/context7): connected as Upstash's hosted remote server (`https://mcp.context7.com`); nothing is downloaded.
 - uv (https://github.com/astral-sh/uv), used to install Graphify.
-- CodeBurn is only suggested via `npx codeburn`; it is not installed.
+- CodeBurn (`codeburn` on npm): installed with `npm install -g codeburn` when npm is present.
 
 rOn is not affiliated with or endorsed by the authors of any of these projects.

@@ -25,4 +25,4 @@ Thinking tokens are billed as output. Simple task at high effort: suggest `/effo
 
 ## Context hygiene
 - Finished subtask in a long session: `/clear` (new topic) or `/compact` (continue).
-- Cost question: `npx codeburn today` (list-price estimates, not the real bill).
+- Cost question: `codeburn today` (or `npx codeburn today`; list-price estimates, not the real bill).

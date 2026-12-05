@@ -33,7 +33,7 @@ Works in **every language**: rOn always answers in the language you write in.
 
 ## Install
 
-> Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Node.js is needed for Context7. Python is **not** needed: the installer gets Graphify through `uv`, which brings its own Python.
+> Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Node.js is optional (only for CodeBurn). Python is **not** needed: the installer gets Graphify through `uv`, which brings its own Python.
 
 ### Windows — PowerShell
 ```powershell
@@ -64,7 +64,9 @@ cd ron
 install.cmd             # Windows CMD
 ```
 
-Then **open a new Claude Code session**. That's it. Run the same command again to update.
+Then **open a new Claude Code session** and sign in to Context7 once (free, higher limits): type `/mcp`, pick **context7**, choose **Authenticate**. That's it. Run the same command again to update.
+
+Prefer an API key over sign-in? Get a free one at [context7.com/dashboard](https://context7.com/dashboard), set `CONTEXT7_API_KEY` in your shell, then run the installer.
 
 <details>
 <summary><b>What the installer does</b></summary>
@@ -75,9 +77,11 @@ Then **open a new Claude Code session**. That's it. Run the same command again t
 | Adds two cheap subagents: `ron-scout` (Haiku, read-only) and `ron-worker` (Sonnet) | `~/.claude/agents` |
 | Turns it on for every session | one import line in `~/.claude/CLAUDE.md` |
 | Installs Graphify (project map) | `uv tool install --python 3.13 graphifyy` |
-| Connects Context7 (live library docs) | `claude mcp add --scope user context7` |
+| Connects Context7 (live library docs), remote server with OAuth sign-in | `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp/oauth` |
+| Installs CodeBurn (token cost report), if npm is present | `npm install -g codeburn` |
+| Checks every part and prints `[ok]` / `[--]` | |
 
-It is safe to run more than once: it updates the skill and skips what is already set up. The previous skill copy is kept in `~/.claude/ron-backup`.
+It is safe to run more than once: it updates the skill and skips what is already set up. An old local (npx) Context7 setup from earlier versions is replaced with the remote one. The previous skill copy is kept in `~/.claude/ron-backup`.
 </details>
 
 ---
@@ -111,7 +115,7 @@ In the apps, the writing style and the workflow (plan, debug, verify, review) wo
 | **Cheap-model delegation** | Read-heavy work goes to `ron-scout` (Haiku), mechanical edits to `ron-worker` (Sonnet); the main model keeps decisions. Suggests `/model opusplan`, `/model sonnet` and `/effort low` when they fit. |
 | **Graphify** | Builds a local knowledge graph of your code (free, no API key) so Claude reads one map. |
 | **Context7** | Fetches current, version-specific library docs instead of guessing. |
-| **CodeBurn** | Suggests `npx codeburn today` when you want to see where tokens went. |
+| **CodeBurn** | Suggests `codeburn today` when you want to see where tokens went. |
 
 ```
 ron/

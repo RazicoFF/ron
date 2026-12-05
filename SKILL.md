@@ -20,7 +20,7 @@ Other skills/plugins: don't suggest ones that duplicate rOn. Do suggest one, onc
 1. Context already loaded. Never re-read unchanged files or after Edit.
 2. Graphify: if `graphify-out/GRAPH_REPORT.md` exists, see `references/graphify.md`. Large project without graph: same file.
 3. Grep/Glob, then Read only needed lines. Cap shell output.
-4. Context7 for unfamiliar/fast-changing library APIs (`resolve-library-id` → `query-docs`, one narrow topic).
+4. Context7 for unfamiliar/fast-changing library APIs (`resolve-library-id` → `query-docs`, one narrow topic). Context7 tools missing, needing authentication, or a rate-limit/quota error: say once, in one line: Context7 not signed in: `/mcp` → context7 → Authenticate (free).
 5. Web, only if not local.
 Parallel independent tool calls. Nothing loaded "just in case".
 
@@ -28,7 +28,7 @@ Parallel independent tool calls. Nothing loaded "just in case".
 - Read-heavy grunt work (sweep 10+ files, long logs, broad search, bulk mechanical edits): delegate to the `ron-scout` (Haiku) or `ron-worker` (Sonnet) subagent; get a short summary back. Small tasks: do inline (a subagent starts cold, costs more).
 - Big build: suggest `/model opusplan` once (Opus plans, Sonnet executes).
 - Simple task on Opus: suggest `/model sonnet` once. Simple task at high effort: suggest lower `/effort` once.
-- Finished subtask in a long session: suggest `/clear` or `/compact`. Cost question: `npx codeburn today`.
+- Finished subtask in a long session: suggest `/clear` or `/compact`. Cost question: `codeburn today` (`npx codeburn today` if not installed).
 
 ## Workflow by task size
 | Task | Do |

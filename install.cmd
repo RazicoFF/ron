@@ -60,18 +60,57 @@ uv tool update-shell >nul 2>&1
 echo   installed
 
 :context7
-rem --- 5. Context7 MCP ---
+rem --- 5. Context7 MCP: remote HTTP (no Node.js), OAuth sign-in; CONTEXT7_API_KEY set -> key instead ---
 echo ==^> Context7 docs (MCP)
-where claude >nul 2>&1 || (echo   ! Claude Code CLI not found. Install it, then run this again. & goto :done)
-where npx >nul 2>&1 || (echo   ! Node.js not found, needed for Context7. Install Node.js LTS, then run this again. & goto :done)
-call claude mcp list 2>nul | findstr /i "context7" >nul && (echo   already connected) && goto :done
-call claude mcp add --scope user context7 -- cmd /c npx -y @upstash/context7-mcp
+set "SIGNIN=0"
+where claude >nul 2>&1 || (echo   ! Claude Code CLI not found. Install it, then run this again. & goto :codeburn)
+call claude mcp get context7 >"%WORK%\c7.txt" 2>&1
+findstr /r /c:"Type: *http" "%WORK%\c7.txt" >nul
+if not errorlevel 1 (
+  echo   already connected ^(remote^)
+  findstr /c:"/mcp/oauth" "%WORK%\c7.txt" >nul && set "SIGNIN=1"
+  goto :codeburn
+)
+rem Replace an old local (npx/stdio) setup from earlier rOn versions
+findstr /c:"Command:" "%WORK%\c7.txt" >nul && call claude mcp remove context7 -s user >nul 2>&1
+if defined CONTEXT7_API_KEY (
+  call claude mcp add --scope user --transport http --header "Authorization: Bearer %CONTEXT7_API_KEY%" context7 https://mcp.context7.com/mcp >nul
+  echo   connected with CONTEXT7_API_KEY
+) else (
+  call claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp/oauth >nul
+  echo   connected ^(OAuth^)
+  set "SIGNIN=1"
+)
+
+:codeburn
+rem --- 6. CodeBurn (token cost report) ---
+echo ==^> CodeBurn
+where codeburn >nul 2>&1 && (echo   already installed) && goto :check
+where npm >nul 2>&1 || (echo   ! npm not found; skipped ^(optional^). & goto :check)
+call npm install -g codeburn --silent >nul 2>&1 && (echo   installed) || (echo   ! install failed; npx codeburn today still works)
+
+:check
+rem --- 7. Check ---
+echo ==^> Check
+call :ok skill     "%TARGET%\references\plan.md"
+call :ok subagents "%CLAUDE_DIR%\agents\ron-worker.md"
+findstr /c:"@~/.claude/skills/ron/SKILL.md" "%MD%" >nul 2>&1 && (echo   [ok] auto-load) || (echo   [--] auto-load)
+where graphify >nul 2>&1 && (echo   [ok] graphify) || (echo   [--] graphify)
+set "C7=--"
+where claude >nul 2>&1 && call claude mcp get context7 2>nul | findstr /r /c:"Type: *http" >nul && set "C7=ok"
+echo   [%C7%] context7
+where codeburn >nul 2>&1 && (echo   [ok] codeburn) || (echo   [--] codeburn)
 
 :done
 rmdir /s /q "%WORK%" >nul 2>&1
 echo.
 echo rOn is ready. Open a NEW Claude Code session.
+if "%SIGNIN%"=="1" echo Then sign in to Context7 once (free): type /mcp, pick context7, choose Authenticate.
 endlocal
+exit /b 0
+
+:ok
+if exist "%~2" (echo   [ok] %~1) else (echo   [--] %~1)
 exit /b 0
 
 :install_uv

@@ -59,11 +59,46 @@ else
   else warn 'Graphify not installed. Manual: uv tool install graphifyy'; fi
 fi
 
-# 4. Context7 MCP
+# 4. Context7 MCP: remote HTTP (no Node.js), OAuth sign-in; CONTEXT7_API_KEY set -> key instead
 step 'Context7 docs (MCP)'
+SIGNIN=0
 if ! has claude; then warn 'Claude Code CLI not found. Install it, then re-run.'
-elif ! has npx; then warn 'Node.js not found (needed for Context7). Install it, then re-run.'
-elif claude mcp list 2>/dev/null | grep -q context7; then echo '  already connected'
-else claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp; fi
+else
+  INFO="$(claude mcp get context7 2>&1 || true)"
+  if printf '%s' "$INFO" | grep -q 'Type: *http'; then
+    echo '  already connected (remote)'
+    printf '%s' "$INFO" | grep -q '/mcp/oauth' && SIGNIN=1
+  else
+    # Replace an old local (npx/stdio) setup from earlier rOn versions
+    printf '%s' "$INFO" | grep -q 'Command:' && claude mcp remove context7 -s user >/dev/null 2>&1 || true
+    if [ -n "${CONTEXT7_API_KEY:-}" ]; then
+      claude mcp add --scope user --transport http --header "Authorization: Bearer $CONTEXT7_API_KEY" context7 https://mcp.context7.com/mcp >/dev/null
+      echo '  connected with CONTEXT7_API_KEY'
+    else
+      claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp/oauth >/dev/null
+      echo '  connected (OAuth)'; SIGNIN=1
+    fi
+  fi
+fi
+
+# 5. CodeBurn (token cost report)
+step 'CodeBurn'
+if has codeburn; then echo '  already installed'
+elif has npm; then
+  if npm install -g codeburn --silent >/dev/null 2>&1; then echo '  installed'
+  else warn 'install failed (try with a user npm prefix); `npx codeburn today` still works'; fi
+else warn 'npm not found; skipped (optional).'; fi
+
+# 6. Check
+step 'Check'
+ok() { if eval "$2" >/dev/null 2>&1; then printf '  \033[32m[ok]\033[0m %s\n' "$1"; else printf '  \033[33m[--]\033[0m %s\n' "$1"; fi; }
+ok skill     '[ -f "$TARGET/SKILL.md" ] && [ -f "$TARGET/references/plan.md" ]'
+ok subagents '[ -f "$CLAUDE_DIR/agents/ron-scout.md" ] && [ -f "$CLAUDE_DIR/agents/ron-worker.md" ]'
+ok auto-load 'grep -qF "$IMPORT" "$CLAUDE_DIR/CLAUDE.md"'
+ok graphify  'has graphify'
+ok context7  'claude mcp get context7 2>&1 | grep -q "Type: *http"'
+ok codeburn  'has codeburn'
 
 printf '\n\033[32mrOn is ready. Open a NEW Claude Code session.\033[0m\n'
+[ "$SIGNIN" = 1 ] && printf '\033[32mThen sign in to Context7 once (free): type /mcp, pick context7, choose Authenticate.\033[0m\n'
+exit 0

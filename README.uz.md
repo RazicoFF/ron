@@ -14,7 +14,7 @@ Claude uchun hammasi-bir-joyda, doim yoqiq skill: istalgan tilda qisqa javob, fa
 
 ## O'rnatish
 
-> Claude Code o'rnatilgan bo'lishi kerak. Context7 uchun Node.js kerak. Python shart emas.
+> Claude Code o'rnatilgan bo'lishi kerak. Node.js ixtiyoriy (faqat CodeBurn uchun). Python shart emas.
 
 **Windows — PowerShell**
 ```powershell
@@ -31,7 +31,9 @@ curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.cmd -o "%
 curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.sh | bash
 ```
 
-Keyin yangi Claude Code sessiyasini oching. Yangilash uchun shu buyruqni qayta ishga tushiring. Oldingi nusxa `~/.claude/ron-backup` papkasida saqlanadi.
+Keyin yangi Claude Code sessiyasini oching va Context7'ga bir marta kiring (bepul, limit kattaroq): `/mcp` → **context7** → **Authenticate**. API kalit ma'qul bo'lsa: [context7.com/dashboard](https://context7.com/dashboard) dan bepul kalit olib, `CONTEXT7_API_KEY` muhit o'zgaruvchisiga yozing va installer'ni ishga tushiring.
+
+Installer oxirida har bir qism tekshiriladi (`[ok]` / `[--]`). Yangilash uchun shu buyruqni qayta ishga tushiring. Oldingi nusxa `~/.claude/ron-backup` papkasida saqlanadi.
 
 ## Claude ilovalari (web, Desktop, telefon)
 

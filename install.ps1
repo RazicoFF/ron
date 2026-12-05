@@ -110,6 +110,16 @@ if (Test-Cmd 'graphify') {
         } elseif (Test-Cmd 'py') {
             py -3.13 -m pip install --user graphifyy
             if ($LASTEXITCODE -ne 0) { throw "pip install failed (exit $LASTEXITCODE)" }
+            # pip --user puts graphify.exe in the user Scripts folder, which is often not on PATH
+            $scripts = (Invoke-Native py -3.13 -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))").Trim()
+            if ($scripts -and (Test-Path $scripts)) {
+                $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+                if (-not $userPath) { $userPath = '' }
+                if (($userPath -split ';') -notcontains $scripts) {
+                    [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ';' + $scripts).TrimStart(';'), 'User')
+                    Write-Host "  added $scripts to your user PATH"
+                }
+            }
         } else {
             throw 'uv could not be installed and no Python launcher (py) was found'
         }

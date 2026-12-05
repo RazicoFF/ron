@@ -4,6 +4,7 @@ rem rOn installer for Windows CMD. Uses curl.exe (built into Windows 10/11) and 
 rem if tar.exe is missing, PowerShell is used only to unzip.
 rem One-line install:
 rem   curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.cmd -o "%TEMP%\ron-install.cmd" && "%TEMP%\ron-install.cmd"
+rem Or from a local copy of the repo: install.cmd (uses the files next to it).
 rem Safe to run again.
 
 set "REPO=RazicoFF/ron"
@@ -14,14 +15,17 @@ set "WORK=%TEMP%\ron-%RANDOM%%RANDOM%"
 
 where curl >nul 2>&1 || (echo curl.exe not found. Windows 10 version 1803 or newer is required. & exit /b 1)
 
-rem --- 1. Download the skill ---
-echo ==^> Downloading %REPO%
+rem --- 1. Get the skill files (local copy of the repo, or download from GitHub) ---
 mkdir "%WORK%" || exit /b 1
+set "SRC="
+if exist "%~dp0SKILL.md" if exist "%~dp0agents\ron-scout.md" set "SRC=%~dp0."
+if defined SRC goto :have_src
+echo ==^> Downloading %REPO%
 curl -fsSL "https://github.com/%REPO%/archive/refs/heads/main.zip" -o "%WORK%\repo.zip" || (echo Download failed. & exit /b 1)
 call :unzip "%WORK%\repo.zip" "%WORK%" || (echo Unpack failed. & exit /b 1)
-set "SRC="
 for /d %%D in ("%WORK%\*") do set "SRC=%%D"
-if not exist "%SRC%\SKILL.md" (echo SKILL.md not found in the download. & exit /b 1)
+:have_src
+if not exist "%SRC%\SKILL.md" (echo SKILL.md not found. & exit /b 1)
 
 rem --- 2. Install skill and subagents ---
 if exist "%CLAUDE_DIR%\skills\razicoff\SKILL.md" rmdir /s /q "%CLAUDE_DIR%\skills\razicoff"
@@ -41,6 +45,11 @@ echo ==^> Installed subagents to %CLAUDE_DIR%\agents (ron-scout, ron-worker)
 rem --- 3. Auto-load in every session ---
 echo ==^> Enabling auto-load in %CLAUDE_DIR%\CLAUDE.md
 set "MD=%CLAUDE_DIR%\CLAUDE.md"
+rem drop the old razicoff lines, if any
+findstr /c:"skills/razicoff/SKILL.md" "%MD%" >nul 2>&1 && (
+  findstr /v /x /c:"# Default work mode" "%MD%" | findstr /v /c:"Always work in razicoff mode" /c:"@~/.claude/skills/razicoff/SKILL.md" >"%WORK%\claude.md"
+  move /y "%WORK%\claude.md" "%MD%" >nul
+)
 findstr /c:"@~/.claude/skills/ron/SKILL.md" "%MD%" >nul 2>&1
 if errorlevel 1 (
   >>"%MD%" echo.

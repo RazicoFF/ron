@@ -41,7 +41,9 @@ step 'Enabling auto-load in ~/.claude/CLAUDE.md'
 IMPORT='@~/.claude/skills/ron/SKILL.md'
 touch "$CLAUDE_DIR/CLAUDE.md"
 # drop the old razicoff lines, if any
-sed -i.bak -e '/^Always work in razicoff mode/d' -e '\|^@~/.claude/skills/razicoff/SKILL.md|d' "$CLAUDE_DIR/CLAUDE.md" && rm -f "$CLAUDE_DIR/CLAUDE.md.bak"
+if grep -qF 'skills/razicoff/SKILL.md' "$CLAUDE_DIR/CLAUDE.md"; then
+  sed -i.bak -e '/^# Default work mode$/d' -e '/^Always work in razicoff mode/d' -e '\|^@~/.claude/skills/razicoff/SKILL.md|d' "$CLAUDE_DIR/CLAUDE.md" && rm -f "$CLAUDE_DIR/CLAUDE.md.bak"
+fi
 if ! grep -qF "$IMPORT" "$CLAUDE_DIR/CLAUDE.md"; then
   printf '\n# Default work mode\nAlways work in rOn mode (rules below), from the first message of every session.\n%s\n' "$IMPORT" >> "$CLAUDE_DIR/CLAUDE.md"
 fi

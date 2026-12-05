@@ -6,6 +6,7 @@
 
 An all-in-one, always-on skill for Claude: short answers in any language, a project map instead of mass file reads, and a disciplined plan → build → verify workflow.
 
+[![Release](https://img.shields.io/github/v/release/RazicoFF/ron)](https://github.com/RazicoFF/ron/releases)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-orange)
 ![Claude apps](https://img.shields.io/badge/claude.ai%20%7C%20Desktop-supported-blue)
@@ -63,6 +64,7 @@ cd ron
 .\install.ps1           # Windows PowerShell
 install.cmd             # Windows CMD
 ```
+All three installers use the files of your local copy, so local changes are installed.
 
 Then **open a new Claude Code session** and sign in to Context7 once (free, higher limits): type `/mcp`, pick **context7**, choose **Authenticate**. That's it. Run the same command again to update.
 
@@ -154,13 +156,20 @@ Nothing to learn: just talk to Claude as usual. Optional commands, in any langua
 No. rOn answers in whatever language you write in.
 
 **Does it cost extra tokens?**
-Yes, a little: `SKILL.md` (about 700 tokens) loads at start; the detailed files load only when needed. In two small test runs (4 short questions each, Sonnet) output tokens were 18–28% lower and answers 27–33% shorter, but total cost on those short one-off questions was higher, because the skill itself is loaded each call. The bigger savings come from model choice (`opusplan`, Sonnet/Haiku subagents, lower `/effort`), which those tests did not exercise.
+Yes, a little: `SKILL.md` (about 1,000 tokens) loads at start; the detailed files load only when needed. In two small test runs (4 short questions each, Sonnet) output tokens were 18–28% lower and answers 27–33% shorter, but total cost on those short one-off questions was higher, because the skill itself is loaded each call. The bigger savings come from model choice (`opusplan`, Sonnet/Haiku subagents, lower `/effort`), which those tests did not exercise.
 
 **Graphify failed to install on Windows.**
 Graphify supports Python 3.11–3.14. The installer pins 3.13. If it still fails, run `uv tool install --python 3.13 graphifyy`.
 
 **How do I uninstall?**
-Delete `~/.claude/skills/ron`, `~/.claude/agents/ron-scout.md`, `~/.claude/agents/ron-worker.md` and the line `@~/.claude/skills/ron/SKILL.md` in `~/.claude/CLAUDE.md`. Optional: `uv tool uninstall graphifyy` and `claude mcp remove context7`.
+1. Delete `~/.claude/skills/ron`, `~/.claude/ron-backup`, `~/.claude/agents/ron-scout.md` and `~/.claude/agents/ron-worker.md`.
+2. In `~/.claude/CLAUDE.md`, delete these three lines:
+   ```
+   # Default work mode
+   Always work in rOn mode (rules below), from the first message of every session.
+   @~/.claude/skills/ron/SKILL.md
+   ```
+3. Optional, the tools: `uv tool uninstall graphifyy`, `claude mcp remove context7 -s user`, `npm uninstall -g codeburn`.
 
 ---
 

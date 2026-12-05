@@ -42,7 +42,7 @@ irm https://raw.githubusercontent.com/RazicoFF/ron/main/install.ps1 | iex
 
 ### Windows — Command Prompt (CMD)
 ```bat
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RazicoFF/ron/main/install.ps1 | iex"
+curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.cmd -o "%TEMP%\ron-install.cmd" && "%TEMP%\ron-install.cmd"
 ```
 
 ### macOS / Linux / WSL — curl
@@ -61,6 +61,7 @@ git clone https://github.com/RazicoFF/ron.git
 cd ron
 ./install.sh            # macOS / Linux / WSL
 .\install.ps1           # Windows PowerShell
+install.cmd             # Windows CMD
 ```
 
 Then **open a new Claude Code session**. That's it. Run the same command again to update.

@@ -23,7 +23,7 @@ irm https://raw.githubusercontent.com/RazicoFF/ron/main/install.ps1 | iex
 
 **Windows — CMD**
 ```bat
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RazicoFF/ron/main/install.ps1 | iex"
+curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.cmd -o "%TEMP%\ron-install.cmd" && "%TEMP%\ron-install.cmd"
 ```
 
 **macOS / Linux / WSL**

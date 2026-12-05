@@ -26,6 +26,10 @@ rm -rf "$TARGET"
 mkdir -p "$TARGET"
 cp "$SRC/SKILL.md" "$TARGET/"
 cp -R "$SRC/references" "$TARGET/"
+# Cheap-model subagents (ron-scout = Haiku, ron-worker = Sonnet)
+mkdir -p "$CLAUDE_DIR/agents"
+cp "$SRC"/agents/ron-*.md "$CLAUDE_DIR/agents/"
+step "Installed subagents to $CLAUDE_DIR/agents (ron-scout, ron-worker)"
 
 # 2. Auto-load in every session
 step 'Enabling auto-load in ~/.claude/CLAUDE.md'

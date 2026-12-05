@@ -51,6 +51,12 @@ New-Item -ItemType Directory -Force $target | Out-Null
 Copy-Item (Join-Path $source 'SKILL.md') $target -Force
 Copy-Item (Join-Path $source 'references') $target -Recurse -Force
 
+# Cheap-model subagents (ron-scout = Haiku, ron-worker = Sonnet)
+$agentsDir = Join-Path $claudeDir 'agents'
+New-Item -ItemType Directory -Force $agentsDir | Out-Null
+Copy-Item (Join-Path $source 'agents\ron-*.md') $agentsDir -Force
+Write-Step "Installed subagents to $agentsDir (ron-scout, ron-worker)"
+
 # --- 2. Auto-load in every session ---
 Write-Step 'Enabling auto-load in ~/.claude/CLAUDE.md'
 $claudeMd   = Join-Path $claudeDir 'CLAUDE.md'

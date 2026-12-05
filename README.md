@@ -71,6 +71,7 @@ Then **open a new Claude Code session**. That's it. Run the same command again t
 | Step | Where |
 |---|---|
 | Copies the skill (`SKILL.md` + `references/`) | `~/.claude/skills/ron` |
+| Adds two cheap subagents: `ron-scout` (Haiku, read-only) and `ron-worker` (Sonnet) | `~/.claude/agents` |
 | Turns it on for every session | one import line in `~/.claude/CLAUDE.md` |
 | Installs Graphify (project map) | `uv tool install --python 3.13 graphifyy` |
 | Connects Context7 (live library docs) | `claude mcp add --scope user context7` |
@@ -106,6 +107,7 @@ In the apps, the writing style and the workflow (plan, debug, verify, review) wo
 | **Verification** | Never claims "done" without fresh proof from a real command. |
 | **Review & finish** | Self-review of the real diff, then merge / PR / keep — your choice. |
 | **Reuse first** | Existing code → standard library → platform feature → existing dependency → only then new code. |
+| **Cheap-model delegation** | Read-heavy work goes to `ron-scout` (Haiku), mechanical edits to `ron-worker` (Sonnet); the main model keeps decisions. Suggests `/model opusplan`, `/model sonnet` and `/effort low` when they fit. |
 | **Graphify** | Builds a local knowledge graph of your code (free, no API key) so Claude reads one map. |
 | **Context7** | Fetches current, version-specific library docs instead of guessing. |
 | **CodeBurn** | Suggests `npx codeburn today` when you want to see where tokens went. |
@@ -120,7 +122,11 @@ ron/
     ├── tdd.md
     ├── debug.md
     ├── review-finish.md
+    ├── models.md         which model does what, effort, context hygiene
     └── graphify.md
+agents/                   installed to ~/.claude/agents (Claude Code only)
+├── ron-scout.md          Haiku, read-only search and summaries
+└── ron-worker.md         Sonnet, well-specified mechanical work
 ```
 
 ---
@@ -143,13 +149,13 @@ Nothing to learn: just talk to Claude as usual. Optional commands, in any langua
 No. rOn answers in whatever language you write in.
 
 **Does it cost extra tokens?**
-Only `SKILL.md` (about 1,000 tokens) loads at start; the detailed files load only when needed. Shorter answers and fewer file reads usually save far more than that.
+Yes, a little: `SKILL.md` (about 700 tokens) loads at start; the detailed files load only when needed. In two small test runs (4 short questions each, Sonnet) output tokens were 18–28% lower and answers 27–33% shorter, but total cost on those short one-off questions was higher, because the skill itself is loaded each call. The bigger savings come from model choice (`opusplan`, Sonnet/Haiku subagents, lower `/effort`), which those tests did not exercise.
 
 **Graphify failed to install on Windows.**
 Graphify supports Python 3.11–3.14. The installer pins 3.13. If it still fails, run `uv tool install --python 3.13 graphifyy`.
 
 **How do I uninstall?**
-Delete `~/.claude/skills/ron` and the line `@~/.claude/skills/ron/SKILL.md` in `~/.claude/CLAUDE.md`. Optional: `uv tool uninstall graphifyy` and `claude mcp remove context7`.
+Delete `~/.claude/skills/ron`, `~/.claude/agents/ron-scout.md`, `~/.claude/agents/ron-worker.md` and the line `@~/.claude/skills/ron/SKILL.md` in `~/.claude/CLAUDE.md`. Optional: `uv tool uninstall graphifyy` and `claude mcp remove context7`.
 
 ---
 

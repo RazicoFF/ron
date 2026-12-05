@@ -1,0 +1,161 @@
+<div align="center">
+
+# rOn
+
+**One skill. Fewer tokens. Better work.**
+
+An all-in-one, always-on skill for Claude: short answers in any language, a project map instead of mass file reads, and a disciplined plan → build → verify workflow.
+
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-orange)
+![Claude apps](https://img.shields.io/badge/claude.ai%20%7C%20Desktop-supported-blue)
+![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-supported-lightgrey)
+
+[Install](#install) · [What's inside](#whats-inside) · [Claude apps](#claude-apps-web-desktop-mobile) · [FAQ](#faq) · [O'zbekcha](README.uz.md)
+
+</div>
+
+---
+
+## Why rOn?
+
+| Without rOn | With rOn |
+|---|---|
+| Long, padded replies | Answer first, every fact kept, no filler |
+| Claude opens file after file to find code | Reads one project map (Graphify), then only the lines it needs |
+| Guesses library APIs from memory | Pulls current docs (Context7) |
+| "Done!" without proof | Runs the check and shows the evidence |
+| Several skills and plugins to manage | One skill, one install command |
+
+Works in **every language**: rOn always answers in the language you write in.
+
+---
+
+## Install
+
+> Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Node.js is needed for Context7. Python is **not** needed: the installer gets Graphify through `uv`, which brings its own Python.
+
+### Windows — PowerShell
+```powershell
+irm https://raw.githubusercontent.com/RazicoFF/ron/main/install.ps1 | iex
+```
+
+### Windows — Command Prompt (CMD)
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/RazicoFF/ron/main/install.ps1 | iex"
+```
+
+### macOS / Linux / WSL — curl
+```bash
+curl -fsSL https://raw.githubusercontent.com/RazicoFF/ron/main/install.sh | bash
+```
+
+### macOS / Linux / WSL — wget
+```bash
+wget -qO- https://raw.githubusercontent.com/RazicoFF/ron/main/install.sh | bash
+```
+
+### From source (any OS, with git)
+```bash
+git clone https://github.com/RazicoFF/ron.git
+cd ron
+./install.sh            # macOS / Linux / WSL
+.\install.ps1           # Windows PowerShell
+```
+
+Then **open a new Claude Code session**. That's it. Run the same command again to update.
+
+<details>
+<summary><b>What the installer does</b></summary>
+
+| Step | Where |
+|---|---|
+| Copies the skill (`SKILL.md` + `references/`) | `~/.claude/skills/ron` |
+| Turns it on for every session | one import line in `~/.claude/CLAUDE.md` |
+| Installs Graphify (project map) | `uv tool install --python 3.13 graphifyy` |
+| Connects Context7 (live library docs) | `claude mcp add --scope user context7` |
+
+It is safe to run more than once: it updates the skill and skips what is already set up.
+</details>
+
+---
+
+## Claude apps (web, Desktop, mobile)
+
+rOn also works in the Claude apps, not only in the terminal.
+
+1. Download **[ron.zip](https://github.com/RazicoFF/ron/releases/latest/download/ron.zip)**.
+2. In Claude, open **Settings → Capabilities → Skills** and upload `ron.zip`. (Code execution must be on. Skills you add on the web also appear in Desktop and mobile.)
+3. To keep it always on, add this line to **Settings → Profile → personal preferences**:
+   ```
+   Always use the rOn skill in every conversation.
+   ```
+
+In the apps, the writing style and the workflow (plan, debug, verify, review) work fully. Graphify and Context7 are local developer tools, so they are used only in Claude Code.
+
+---
+
+## What's inside
+
+| Part | What it does |
+|---|---|
+| **Terse output** | Answer first. Short sentences. Code, paths, numbers and errors kept word for word. |
+| **Cheapest source first** | Context → Graphify map → targeted search → Context7 → web. Never re-reads unchanged files. |
+| **Workflow by task size** | Small task: just do it. Bigger task: brainstorm → plan → execute. |
+| **TDD & debugging** | Failing test first; find the root cause before any fix; stop after 3 failed fixes. |
+| **Verification** | Never claims "done" without fresh proof from a real command. |
+| **Review & finish** | Self-review of the real diff, then merge / PR / keep — your choice. |
+| **Reuse first** | Existing code → standard library → platform feature → existing dependency → only then new code. |
+| **Graphify** | Builds a local knowledge graph of your code (free, no API key) so Claude reads one map. |
+| **Context7** | Fetches current, version-specific library docs instead of guessing. |
+| **CodeBurn** | Suggests `npx codeburn today` when you want to see where tokens went. |
+
+```
+ron/
+├── SKILL.md              core rules (loaded every session, kept short)
+└── references/           detailed workflows, read only when needed
+    ├── brainstorm.md
+    ├── plan.md
+    ├── execute.md
+    ├── tdd.md
+    ├── debug.md
+    ├── review-finish.md
+    └── graphify.md
+```
+
+---
+
+## Usage
+
+Nothing to learn: just talk to Claude as usual. Optional commands, in any language:
+
+| Say | Effect |
+|---|---|
+| `/ron` | Call the skill by hand (Claude Code) |
+| "normal mode" | Turns the short style off for this conversation |
+| "rOn mode" | Turns it back on |
+
+---
+
+## FAQ
+
+**Does it only work in Uzbek / English?**
+No. rOn answers in whatever language you write in.
+
+**Does it cost extra tokens?**
+Only `SKILL.md` (about 1,000 tokens) loads at start; the detailed files load only when needed. Shorter answers and fewer file reads usually save far more than that.
+
+**Graphify failed to install on Windows.**
+Graphify supports Python 3.11–3.14. The installer pins 3.13. If it still fails, run `uv tool install --python 3.13 graphifyy`.
+
+**How do I uninstall?**
+Delete `~/.claude/skills/ron` and the line `@~/.claude/skills/ron/SKILL.md` in `~/.claude/CLAUDE.md`. Optional: `uv tool uninstall graphifyy` and `claude mcp remove context7`.
+
+---
+
+## License & credits
+
+- rOn is released under the [MIT License](LICENSE) © 2026 RazicoFF.
+- The workflow files are condensed, rewritten adaptations of ideas from [obra/superpowers](https://github.com/obra/superpowers) (MIT © 2025 Jesse Vincent). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [Graphify](https://github.com/safishamsi/graphify) and [Context7](https://github.com/upstash/context7) are not included in this repository. The installer downloads them from their official sources under their own licenses.
+- rOn is an independent project. It is not affiliated with or endorsed by Anthropic or the authors of Superpowers, Graphify, Context7 or CodeBurn.
